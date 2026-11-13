@@ -1,31 +1,31 @@
 ---
 import { profile } from "../data/profile";
 
-const githubLinks = profile.socials.filter((s) => s.url.startsWith("http"));
+const links = profile.socials.filter((s) => s.url.startsWith("http"));
 ---
 
 <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-  <p class="eyebrow">SAY HELLO</p>
-  <h2 id="contact-title">一起聊聊。</h2>
-  <p>欢迎聊光电、交流学习，也欢迎分享正在动手做的东西。</p>
-
-  <p>
-    <a class="email-link" href={`mailto:${profile.email}`}>{profile.email}</a>
-  </p>
-
-  <div class="contact-actions">
-  <button class="btn btn-copy" id="copy-email" type="button">复制邮箱</button>
-
-  {
-    githubLinks.map((s) => (
-      <a class="text-link" href={s.url} target="_blank" rel="noreferrer">
-        {s.label}
-      </a>
-    ))
-  }
+  <div>
+    <p class="eyebrow">Say hello</p>
+    <h2 id="contact-title">一起聊聊。</h2>
+    <p class="contact-intro">欢迎聊光电、交流学习，也欢迎分享你正在动手做的东西。</p>
+    <div class="contact-mail">
+      <a class="email-link" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <button class="btn" id="copy-email" type="button">复制邮箱</button>
+    </div>
+    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
   </div>
 
-  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+  <div class="channels">
+    {links.map((s) => (
+      <a class="channel" href={s.url} target="_blank" rel="noreferrer">
+        {s.label} <span>{s.url.replace(/^https?:\/\/(www\.)?/, "").replace(/^github\.com\//, "")} ↗</span>
+      </a>
+    ))}
+    {profile.resumeFile
+      ? <a class="channel" href={profile.resumeFile} download>简历 PDF <span>下载 ↓</span></a>
+      : <div class="channel is-pending">简历 PDF <span>即将提供</span></div>}
+  </div>
 </section>
 
 <script>
@@ -35,12 +35,12 @@ const githubLinks = profile.socials.filter((s) => s.url.startsWith("http"));
 
   copyButton?.addEventListener("click", async () => {
     const email = emailLink?.textContent?.trim() ?? "";
-
     try {
       await navigator.clipboard.writeText(email);
-      if (copyStatus) copyStatus.textContent = "已复制邮箱地址";
+      copyButton.textContent = "已复制";
+      setTimeout(() => { copyButton.textContent = "复制邮箱"; }, 1600);
     } catch {
-      if (copyStatus) copyStatus.textContent = "复制未成功，请选中上方邮箱地址手动复制。";
+      if (copyStatus) copyStatus.textContent = "复制没有成功，请选中邮箱地址手动复制。";
     }
   });
 </script>

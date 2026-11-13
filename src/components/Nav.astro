@@ -1,7 +1,7 @@
 ---
 interface Props {
   name: string;
-  sections: { id: string; label: string }[];
+  sections: { id: string; label: string; hideOnPhone?: boolean }[];
 }
 
 const { name, sections } = Astro.props;
@@ -11,7 +11,7 @@ const { name, sections } = Astro.props;
   <div class="wrap nav-inner">
     <a class="nav-name" href="#top">{name}</a>
     <nav class="nav-links" aria-label="主导航">
-      {sections.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
+      {sections.map((s) => <a href={`#${s.id}`} class={s.hideOnPhone ? "hide-phone" : undefined}>{s.label}</a>)}
     </nav>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深浅色">
       <svg

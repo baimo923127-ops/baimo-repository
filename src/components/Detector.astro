@@ -1,0 +1,153 @@
+---
+// 首屏右侧的 SNSPD 光子计数动画（概念示意，不是真实器件或实验数据）。
+---
+<figure class="detector">
+  <div class="detector-head mono"><span>SNSPD · 光子计数</span><span>概念示意</span></div>
+  <canvas id="snspd-canvas" role="img" aria-label="动画：光子落到回折的超导纳米线上，被吸收时产生热点和一个电压脉冲"></canvas>
+  <div class="detector-foot mono"><span>λ 1550 nm · T ≈ 2 K</span><span>计数 <b id="snspd-count">0</b></span></div>
+</figure>
+
+<script>
+  const cv = document.getElementById("snspd-canvas") as HTMLCanvasElement | null;
+  const countEl = document.getElementById("snspd-count");
+  const ctx = cv?.getContext("2d");
+
+  if (cv && ctx && countEl) {
+    const root = document.documentElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W = 0, H = 0;
+    let photons: { x: number; y: number; v: number }[] = [];
+    let spots: { x: number; y: number; r: number; life: number }[] = [];
+    let trace: number[] = [];
+    let level = 0, count = 0, last = 0, spawnT = 0, running = false, visible = true;
+
+    const col = (n: string) => getComputedStyle(root).getPropertyValue(n).trim();
+    const colors = () => ({ accent: col("--accent"), signal: col("--signal"), line: col("--line"), muted: col("--muted") });
+
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = cv!.getBoundingClientRect();
+      W = r.width; H = r.height;
+      cv!.width = Math.round(W * dpr); cv!.height = Math.round(H * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      trace = new Array(Math.max(2, Math.ceil(W))).fill(0);
+    }
+
+    function geo() {
+      const x0 = W * 0.14, x1 = W * 0.86, y0 = H * 0.16, y1 = H * 0.66, n = 11;
+      const ys: number[] = [];
+      for (let i = 0; i < n; i++) ys.push(y0 + ((y1 - y0) * i) / (n - 1));
+      return { x0, x1, ys, traceY: H * 0.86, traceH: H * 0.1 };
+    }
+
+    function drawStatic(g: ReturnType<typeof geo>, c: ReturnType<typeof colors>) {
+      // 回折的纳米线，两端各伸出一小段引线
+      ctx!.lineWidth = 2.2; ctx!.strokeStyle = c.accent; ctx!.lineJoin = "round";
+      ctx!.beginPath();
+      g.ys.forEach((y, i) => {
+        const from = i % 2 ? g.x1 : g.x0, to = i % 2 ? g.x0 : g.x1;
+        if (i === 0) { ctx!.moveTo(g.x0 - 14, y); ctx!.lineTo(to, y); }
+        else { ctx!.lineTo(from, y); ctx!.lineTo(to, y); }
+      });
+      const lastY = g.ys[g.ys.length - 1];
+      const endX = g.ys.length % 2 ? g.x1 : g.x0;
+      ctx!.lineTo(endX + (endX === g.x1 ? 14 : -14), lastY);
+      ctx!.stroke();
+      // 示波器基线
+      ctx!.strokeStyle = c.line; ctx!.lineWidth = 1;
+      ctx!.beginPath(); ctx!.moveTo(W * 0.06, g.traceY); ctx!.lineTo(W * 0.94, g.traceY); ctx!.stroke();
+      ctx!.fillStyle = c.muted; ctx!.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx!.fillText("V(t)", W * 0.06, g.traceY - g.traceH - 4);
+    }
+
+    function drawTrace(g: ReturnType<typeof geo>, c: ReturnType<typeof colors>) {
+      ctx!.strokeStyle = c.signal; ctx!.lineWidth = 1.6; ctx!.beginPath();
+      const x0 = W * 0.06, x1 = W * 0.94, n = trace.length;
+      for (let i = 0; i < n; i++) {
+        const x = x0 + ((x1 - x0) * i) / (n - 1), y = g.traceY - trace[i] * g.traceH;
+        i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y);
+      }
+      ctx!.stroke();
+    }
+
+    function drawStill() {
+      const g = geo(), c = colors();
+      ctx!.clearRect(0, 0, W, H);
+      drawStatic(g, c);
+      ctx!.fillStyle = c.signal;
+      [[0.3, 4], [0.62, 7]].forEach(([fx, i]) => {
+        ctx!.beginPath(); ctx!.arc(g.x0 + (g.x1 - g.x0) * fx, g.ys[i], 3.2, 0, 7); ctx!.fill();
+      });
+      drawTrace(g, c);
+      countEl!.textContent = "—";
+    }
+
+    function frame(t: number) {
+      if (!running) return;
+      const dt = Math.min((t - last) / 1000 || 0, 0.05); last = t;
+      const g = geo(), c = colors();
+      ctx!.clearRect(0, 0, W, H);
+      drawStatic(g, c);
+
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        spawnT = 0.18 + Math.random() * 0.35;
+        photons.push({ x: g.x0 + Math.random() * (g.x1 - g.x0), y: -6, v: H * (0.55 + Math.random() * 0.3) });
+      }
+
+      photons = photons.filter((p) => {
+        const py = p.y; p.y += p.v * dt;
+        for (const y of g.ys) {
+          if (py < y && p.y >= y && Math.random() < 0.45) {
+            spots.push({ x: p.x, y, r: 2, life: 1 });
+            countEl!.textContent = String(++count);
+            level = 1;
+            return false;
+          }
+        }
+        if (p.y > g.ys[g.ys.length - 1] + 20) return false;
+        ctx!.fillStyle = c.signal;
+        ctx!.globalAlpha = 0.35; ctx!.fillRect(p.x - 0.75, p.y - 14, 1.5, 14); ctx!.globalAlpha = 1;
+        ctx!.beginPath(); ctx!.arc(p.x, p.y, 2.4, 0, 7); ctx!.fill();
+        return true;
+      });
+
+      spots = spots.filter((s) => {
+        s.life -= dt * 1.6; s.r += dt * 26;
+        if (s.life <= 0) return false;
+        ctx!.globalAlpha = s.life;
+        ctx!.strokeStyle = c.signal; ctx!.lineWidth = 1.5;
+        ctx!.beginPath(); ctx!.arc(s.x, s.y, s.r, 0, 7); ctx!.stroke();
+        ctx!.fillStyle = c.signal; ctx!.beginPath(); ctx!.arc(s.x, s.y, 3.2, 0, 7); ctx!.fill();
+        ctx!.globalAlpha = 1;
+        return true;
+      });
+
+      // 示波器：快速上升、指数衰减的脉冲向左滚动
+      const shift = Math.max(1, Math.round(dt * 120));
+      for (let k = 0; k < shift; k++) { trace.shift(); trace.push((level *= 0.93)); }
+      drawTrace(g, c);
+      requestAnimationFrame(frame);
+    }
+
+    function setRunning(on: boolean) {
+      if (on === running) return;
+      running = on;
+      if (on) { last = performance.now(); requestAnimationFrame(frame); }
+    }
+
+    size();
+    window.addEventListener("resize", () => { size(); if (reduce) drawStill(); });
+
+    if (reduce) {
+      drawStill();
+      // 切换深浅色时重画静态图
+      new MutationObserver(drawStill).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawStill);
+    } else {
+      // 滚出视野时暂停，省电
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; setRunning(visible); }).observe(cv);
+      setRunning(visible);
+    }
+  }
+</script>

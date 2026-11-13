@@ -20,10 +20,14 @@
 
 | 想改什么 | 改哪里 |
 | --- | --- |
-| 头像 | 换掉 `public/images/avatar.svg`，或者放一张 `avatar.jpg` 到 `public/images/`，再把 `profile.ts` 里的 `avatar` 改成 `/images/avatar.jpg` |
+| 头像 | 放一张图片到 `public/images/`，再改 `profile.ts` 里的 `avatar`。建议先缩成 160×160 的 webp（现在的 `avatar.webp` 只有 11 KB） |
 | 简历 PDF | 把 PDF 放进 `public/`（例如 `public/resume.pdf`），把 `resumeFile` 填成 `"/resume.pdf"`，首页会出现「下载简历」按钮 |
 | 配色 | `src/styles/global.css` 最上面的 `:root` 变量（`--accent` 是主色） |
 | 页面结构 | `src/pages/index.astro`（栏目顺序）和 `src/components/` 里的组件 |
+| 笔记 / 时间线 | `profile.ts` 里的 `notes`、`timeline`；笔记写好后把 `status` 清空、`url` 填上文章地址 |
+| 首屏动画 | `src/components/Detector.astro`（SNSPD 光子计数示意） |
+| 大标题字体 | 改了 tagline 或栏目标题后，运行 `python scripts/subset-font.py <中文字体> <拉丁字体>` 重新生成 `public/fonts/`（用法写在脚本开头） |
+| 404 / sitemap / robots | `src/pages/404.astro`、`src/pages/sitemap.xml.ts`、`src/pages/robots.txt.ts` |
 | 浏览器标签标题 / 分享卡片描述 | `profile.ts` 最下面的 `site` |
 
 ---

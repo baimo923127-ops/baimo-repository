@@ -13,13 +13,15 @@ export const profile = {
   name: "白墨",
   /** 一句话介绍，显示在名字下方。建议 15-30 字，说清"你是谁 + 做什么" */
   tagline: "学一点光电，做一点东西。",
-  intro: "北京工业大学光电本科在读。目前参与单光子探测方向的科研训练，也在学习用 MATLAB 做仿真。",
+  intro: "光电本科在读。现在在课题组做超导纳米线单光子探测器（SNSPD）方向的科研训练，用 MATLAB 协助器件仿真；课余写一些让科研写作更顺手的小工具。",
   /** 所在城市，可以留空 "" */
   location: "北京",
+  /** 学校 · 专业，显示在首页名字下方 */
+  school: "北京工业大学 · 光电信息科学与工程",
   /** 联系邮箱 */
   email: "baimo923127@gmail.com",
   /** 头像图片：把图片放进 public/images/ 目录，然后填 "/images/文件名.jpg" */
-  avatar: "/images/avatar.jpg",
+  avatar: "/images/avatar.webp",
   /**
    * 简历 PDF（可选）：把 PDF 放进 public/ 目录，这里填 "/resume.pdf"。
    * 不需要就保持空字符串 ""，按钮会自动隐藏。
@@ -60,35 +62,46 @@ export const experience = [
 export const projects = [
   {
     title: "超导纳米线单光子探测器（SNSPD）芯片设计与制备",
-    shortTitle: "从一束光，到一次探测。",
+    shortTitle: "从一束光，到一次探测",
     status: "科研训练 · 进行中",
-    period: "2026 — 至今",
+    period: "2026 —",
     summary:
-      "围绕 SNSPD 的器件结构与制备工艺开展科研训练，逐步了解光电芯片中的单光子探测。",
-    image: { src: "/images/photon-study.svg", alt: "光与纳米线回折形态的抽象示意", caption: "光与探测 / 概念示意，非器件设计或实验结果" },
-    capabilities: [],
+      "一根几十纳米宽的超导线，吸收一个光子就会局部失超，产生一个可以被读出的电压脉冲。我在课题组里从这里开始学起。",
+    /** 卡片里的“我在做什么”小清单：mark 是左边的一个字 */
+    steps: [
+      { mark: "学", text: "器件结构：纳米线回折、光学腔与读出电路" },
+      { mark: "算", text: "用 MATLAB 协助课题组做器件仿真计算" },
+      { mark: "看", text: "了解微纳加工的工艺流程" },
+    ],
+    /** 终端示意（可选）：type 为 cmd / ok / warn */
+    terminal: [],
+    terminalNote: "",
     detailsLabel: "了解这项科研训练",
     details: [
       { label: "课题背景", text: "科研训练课题「面向 AI 的光电芯片」下的子课题，关注超导纳米线单光子探测器的芯片设计与制备。" },
       { label: "我的参与", text: "参与课题组科研训练，协助进行器件仿真计算。" },
       { label: "正在学习", text: "课外自学 MATLAB，将课程学习与器件仿真联系起来。" },
     ],
-    tags: ["SNSPD", "超导器件", "光电芯片", "微纳加工"],
+    tags: ["SNSPD", "超导器件", "光电芯片", "MATLAB"],
     links: [],
     highlights: [],
   },
   {
     title: "dsh-latex-kit · DeepSeek Harness 插件",
-    shortTitle: "让 LaTeX 写作少一点折腾。",
-    status: "开源工具 · 持续完善",
-    period: "v0.1.0",
-    summary: "将 LaTeX 编译、参考文献检查与公式渲染整合进 AI 助手的工作流程，减少写作时反复切换工具的麻烦。",
-    image: null,
-    capabilities: [
-      { label: "编译与诊断", description: "管理编译运行时，检查环境，定位编译错误。", tools: "latex_runtime / latex_doctor / latex_compile" },
-      { label: "参考文献检查", description: "检查 BibTeX 条目、补全缺失字段、核对引用。", tools: "bib_lint / bib_fill / cite_audit" },
-      { label: "公式转 SVG", description: "将 TeX 公式渲染为可缩放的矢量图。", tools: "latex_render" },
+    shortTitle: "让 LaTeX 写作少一点折腾",
+    status: "开源工具 · v0.1.0",
+    period: "MIT",
+    summary: "把编译、参考文献检查和公式渲染整合进 AI 助手，写论文时不用在几个工具之间来回切换。",
+    steps: [],
+    terminal: [
+      { type: "cmd", text: "latex_doctor" },
+      { type: "ok", text: "TeX 环境可用" },
+      { type: "cmd", text: "cite_audit main.tex" },
+      { type: "warn", text: "引用了但未在 .bib 中找到的条目" },
+      { type: "cmd", text: 'latex_render "E = h\\nu"' },
+      { type: "ok", text: "已输出 SVG" },
     ],
+    terminalNote: "终端内容为示意 · 共 7 个工具：编译诊断 / 文献检查 / 公式转 SVG",
     detailsLabel: "功能与使用说明",
     details: [
       { label: "为什么做", text: "围绕科研写作中的编译、文献和公式处理需求，把常用操作整理为 DeepSeek Harness 可调用的工具。" },
@@ -104,11 +117,27 @@ export const projects = [
   },
 ];
 
+/* ---------- 3.5 笔记（status 留空表示已发布；url 填文章链接） ---------- */
+// 整个数组留空 []，“笔记”栏目和导航链接都会隐藏。
+export const notes = [
+  { topic: "SNSPD", title: "一个光子是怎么被“看见”的", summary: "从超导、热点到电压脉冲，给同学讲明白 SNSPD 的工作原理。", status: "规划中", url: "" },
+  { topic: "MATLAB", title: "我的第一个器件仿真", summary: "从零搭起一个仿真脚本，记录踩过的坑。", status: "规划中", url: "" },
+  { topic: "LaTeX", title: "用 LaTeX 写实验报告的一套配置", summary: "模板、参考文献和公式，配合 dsh-latex-kit 使用。", status: "规划中", url: "" },
+];
+
+/* ---------- 3.6 时间线（“关于我”右侧，按时间先后写；future: true 表示还没发生） ---------- */
+export const timeline = [
+  { date: "2025.09", title: "进入北京工业大学", detail: "光电信息科学与工程 · 本科" },
+  { date: "2026", title: "加入课题组科研训练", detail: "SNSPD 器件设计与制备方向" },
+  { date: "2026", title: "发布 dsh-latex-kit v0.1.0", detail: "第一个开源工具" },
+  { date: "2029.06", title: "预计毕业", detail: "", future: true },
+];
+
 /* ---------- 4. 技能（按分组写，每组一行标签） ---------- */
 export const skills = [
-  { group: "工具", items: ["Python", "MATLAB"], note: "正在自学 MATLAB，协助课题组进行器件仿真计算。" },
-  { group: "在学", items: ["模拟电子技术", "物理光学", "信号与系统"], note: "把课程里的基础知识，慢慢连接到实际问题。" },
-  { group: "关注", items: ["光电芯片", "单光子探测"], note: "继续探索器件、光与信息之间的联系。" },
+  { group: "工具", items: ["Python", "MATLAB"], note: "正在自学 MATLAB，用于器件仿真。" },
+  { group: "在学", items: ["模拟电子技术", "物理光学", "信号与系统"], note: "把基础课连到实际问题。" },
+  { group: "关注", items: ["光电芯片", "单光子探测"], note: "器件、光与信息之间的联系。" },
 ];
 
 /* ---------- 5. 教育经历（不需要就写 [] ） ---------- */
