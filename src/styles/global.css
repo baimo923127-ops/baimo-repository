@@ -110,7 +110,19 @@ a, button, summary { -webkit-tap-highlight-color: transparent; }
 
 /* 项目卡片 */
 .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.card { display: flex; flex-direction: column; min-width: 0; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.card-body { display: flex; flex-direction: column; gap: 16px; flex: 1; min-width: 0; }
+.card--featured { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 36px; align-items: center; }
+.fiber-sketch { min-width: 0; padding: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.fiber-sketch svg { display: block; width: 100%; height: auto; }
+.fiber-sketch figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; text-align: center; }
+.fs-label { font: 11px var(--f-mono); fill: var(--muted); }
+.fs-hot { fill: var(--signal); }
+.fs-guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.fs-axis { stroke: var(--line); stroke-width: 1; }
+.fs-curve { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linejoin: round; }
+.fs-area { fill: var(--signal); opacity: .12; }
+.fs-peak { fill: var(--signal); }
 .card-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
 .status { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -193,7 +205,8 @@ a.channel:hover { border-color: var(--accent); }
 
 /* 响应式 */
 @media (max-width: 860px) {
-  .hero, .projects, .about-grid, .contact-section { grid-template-columns: 1fr; }
+  .hero, .projects, .about-grid, .contact-section, .card--featured { grid-template-columns: 1fr; }
+  .card--featured { gap: 24px; }
   .hero { gap: 36px; padding-block: 40px 56px; }
   .about-grid { gap: 36px; }
   .facts { grid-template-columns: 1fr; }

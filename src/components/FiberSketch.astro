@@ -1,0 +1,58 @@
+---
+// 光纤热仿真项目卡的示意图：泵浦从左端进入，熔接点之后不远出现温度峰，再沿光纤衰减。
+// 只表达定性形状，没有任何真实数值。
+const W = 360, H = 200;
+const x0 = 24, x1 = W - 16;          // 光纤横向范围
+const splice = x0 + (x1 - x0) * 0.2; // 熔接点位置
+const peak = x0 + (x1 - x0) * 0.3;   // 温度峰位置
+const fy = 64;                       // 光纤所在高度
+const base = 176, top = 104;         // 温度曲线的底线和峰高
+
+// 温度曲线：熔接点前缓慢上升，之后快速升到峰值，再指数衰减
+const pts: string[] = [];
+for (let i = 0; i <= 80; i++) {
+  const x = x0 + ((x1 - x0) * i) / 80;
+  let v: number;
+  if (x < splice) v = 0.12 + 0.18 * ((x - x0) / (splice - x0));
+  else if (x < peak) v = 0.3 + 0.7 * Math.sin(((x - splice) / (peak - splice)) * Math.PI / 2);
+  else v = 0.1 + 0.9 * Math.exp(-(x - peak) / ((x1 - x0) * 0.22));
+  pts.push(`${x.toFixed(1)},${(base - v * (base - top)).toFixed(1)}`);
+}
+const curve = pts.join(" ");
+const area = `${x0},${base} ${curve} ${x1},${base}`;
+---
+<figure class="fiber-sketch">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="示意图：泵浦光从左端进入光纤，熔接点后不远处温度最高，随后沿光纤逐渐降低">
+    <defs>
+      <linearGradient id="fiber-heat" x1={x0} x2={x1} y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" style="stop-color: var(--accent)" />
+        <stop offset="0.2" style="stop-color: var(--accent)" />
+        <stop offset="0.3" style="stop-color: var(--signal)" />
+        <stop offset="0.65" style="stop-color: var(--accent)" />
+        <stop offset="1" style="stop-color: var(--accent)" />
+      </linearGradient>
+    </defs>
+
+    <!-- 泵浦箭头 -->
+    <text x={x0} y={fy - 14} class="fs-label">泵浦 →</text>
+
+    <!-- 光纤：增益纤（右）比无源纤（左）略粗 -->
+    <rect x={x0} y={fy - 4} width={splice - x0} height="8" rx="4" fill="url(#fiber-heat)" opacity="0.55" />
+    <rect x={splice} y={fy - 6} width={x1 - splice} height="12" rx="6" fill="url(#fiber-heat)" />
+
+    <!-- 熔接点 -->
+    <line x1={splice} x2={splice} y1="34" y2={base} class="fs-guide" />
+    <text x={splice} y="30" text-anchor="middle" class="fs-label">熔接点</text>
+
+    <!-- 温度曲线 -->
+    <polygon points={area} class="fs-area" />
+    <polyline points={curve} class="fs-curve" />
+    <circle cx={peak} cy={top} r="4" class="fs-peak" />
+    <text x={peak + 10} y={top - 6} class="fs-label fs-hot">热点</text>
+
+    <line x1={x0} x2={x1} y1={base} y2={base} class="fs-axis" />
+    <text x={x0} y={base + 18} class="fs-label">温度（示意）</text>
+    <text x={x1} y={base + 18} text-anchor="end" class="fs-label">沿光纤 →</text>
+  </svg>
+  <figcaption>定性示意，不是实测或仿真数据</figcaption>
+</figure>
